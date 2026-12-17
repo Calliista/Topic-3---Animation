@@ -4,9 +4,16 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework.Media;
 
 namespace Topic_3___Animation
 {
+    public enum Screen
+    {
+        Intro,
+        TribbleYard
+        
+    }
     public class Game1 : Game
     {
         private GraphicsDeviceManager _graphics;
@@ -17,6 +24,8 @@ namespace Topic_3___Animation
         int randNum, brownSize;
 
         Rectangle window;
+
+        Screen currentScreen;
 
         Texture2D tribbleGreyTexture;
 
@@ -48,6 +57,14 @@ namespace Topic_3___Animation
 
         Color tribbleColor;
 
+        MouseState mouseState;
+
+        Texture2D introBackground;
+
+        Song AIHB;
+
+        Texture2D end;
+
         public Game1()
         {
             _graphics = new GraphicsDeviceManager(this);
@@ -75,6 +92,8 @@ namespace Topic_3___Animation
 
             backgroundColor = Color.CornflowerBlue;
             tribbleColor = Color.White;
+
+            currentScreen = Screen.Intro;
             //brownSize = new Rectangle(300, 10, 100, 100);
 
             base.Initialize();
@@ -89,109 +108,131 @@ namespace Topic_3___Animation
             tribbleBrownTexture = Content.Load<Texture2D>("tribbleBrown");
             tribbleCreamTexture = Content.Load<Texture2D>("tribbleCream");
             tribbleOrangeTexture = Content.Load<Texture2D>("tribbleOrange");
+            introBackground = Content.Load<Texture2D>("tribble_intro");
+            AIHB = Content.Load<Song>("Three Days Grace - Animal I Have Become Official Video");
+            end = Content.Load<Texture2D>("gameover");
 
             tribbleCoo = Content.Load<SoundEffect>("tribble_coo");
         }
 
         protected override void Update(GameTime gameTime)
         {
+            mouseState = Mouse.GetState();
+
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
 
-            // TODO: Add your update logic here ttgtwmtbwm ssppsllcatlitdtttotlsjwtoiwstbt
-            tribbleGreyRect.X += (int)tribbleGreySpeed.X;
-
-            if (tribbleGreyRect.Right > window.Width || tribbleGreyRect.Left < 0)
+            if (currentScreen == Screen.Intro)
             {
-                tribbleGreySpeed.X *= -1;
-                tribbleCoo.Play();
-                randNum = generator.Next(14);
-                tribbleColor = GetRandomColor();
+                if (mouseState.LeftButton == ButtonState.Pressed)
+                {
+                    currentScreen = Screen.TribbleYard;
+                }
             }
-
-            tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
-
-            if (tribbleGreyRect.Bottom > window.Height || tribbleGreyRect.Top < 0)
+            else if (currentScreen == Screen.TribbleYard)
             {
-                tribbleGreySpeed.Y *= -1;
-                tribbleCoo.Play();
-                randNum = generator.Next(14);
-                tribbleColor = GetRandomColor();
+
+
+
+                // TODO: Add your update logic here ttgtwmtbwm ssppsllcatlitdtttotlsjwtoiwstbt
+                tribbleGreyRect.X += (int)tribbleGreySpeed.X;
+
+                if (tribbleGreyRect.Right > window.Width || tribbleGreyRect.Left < 0)
+                {
+                    tribbleGreySpeed.X *= -1;
+                    tribbleCoo.Play();
+                    randNum = generator.Next(14);
+                    tribbleColor = GetRandomColor();
+                }
+
+                tribbleGreyRect.Y += (int)tribbleGreySpeed.Y;
+
+                if (tribbleGreyRect.Bottom > window.Height || tribbleGreyRect.Top < 0)
+                {
+                    tribbleGreySpeed.Y *= -1;
+                    tribbleCoo.Play();
+                    randNum = generator.Next(14);
+                    tribbleColor = GetRandomColor();
+                }
+
+                //
+
+                tribbleBrownRect.X += (int)tribbleBrownSpeed.X;
+
+                if (tribbleBrownRect.Right > window.Width)
+                {
+                    tribbleBrownSpeed.X *= -5;
+                    tribbleBrownRect.Height = 50;
+                    tribbleCoo.Play();
+                }
+
+                if (tribbleBrownRect.Left < 0)
+                {
+                    tribbleBrownSpeed.X /= -5;
+                    tribbleBrownRect.Height = 100;
+                    tribbleCoo.Play();
+                }
+
+                tribbleBrownRect.Y += (int)tribbleBrownSpeed.Y;
+
+                if (tribbleBrownRect.Bottom > window.Height)
+                {
+                    tribbleBrownSpeed.Y *= -2;
+                    tribbleCoo.Play();
+                }
+
+                if (tribbleBrownRect.Top < 0)
+                {
+                    tribbleBrownSpeed.Y /= -2;
+                    tribbleCoo.Play();
+                }
+
+                //
+
+                tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
+
+                if (tribbleCreamRect.Right > window.Width || tribbleCreamRect.Left < 0)
+                {
+                    MediaPlayer.Stop();
+                    tribbleCreamSpeed.X *= -1;
+                    tribbleCoo.Play();
+                }
+
+                tribbleCreamRect.Y += (int)tribbleCreamSpeed.Y;
+
+                if (tribbleCreamRect.Bottom > window.Height || tribbleCreamRect.Top < 0)
+                {
+                    
+                    MediaPlayer.IsRepeating = false;
+                    MediaPlayer.Play(AIHB);
+                    tribbleCreamSpeed.Y *= -1;
+                    tribbleCoo.Play();
+                }
+
+                //
+
+                tribbleOrangeRect.X += (int)tribbleOrangeSpeed.X;
+
+                if (tribbleOrangeRect.Right > window.Width || tribbleOrangeRect.Left < 0)
+                {
+                    randNum = generator.Next(12);
+                    backgroundColor = GetRandomColor();
+                    tribbleOrangeSpeed.X *= -1;
+                    tribbleCoo.Play();
+                }
+
+                tribbleOrangeRect.Y += (int)tribbleOrangeSpeed.Y;
+
+                if (tribbleOrangeRect.Bottom > window.Height || tribbleOrangeRect.Top < 0)
+                {
+                    randNum = generator.Next(12);
+                    backgroundColor = GetRandomColor();
+                    tribbleOrangeSpeed.Y *= -1;
+                    tribbleCoo.Play();
+                }
             }
-
-            //
-
-            tribbleBrownRect.X += (int)tribbleBrownSpeed.X;
-
-            if (tribbleBrownRect.Right > window.Width)
-            {
-                tribbleBrownSpeed.X *= -5;
-                tribbleBrownRect.Height = 50;
-                tribbleCoo.Play();
-            }
-
-            if (tribbleBrownRect.Left < 0)
-            {
-                tribbleBrownSpeed.X /= -5;
-                tribbleBrownRect.Height = 100;
-                tribbleCoo.Play();
-            }
-
-            tribbleBrownRect.Y += (int)tribbleBrownSpeed.Y;
-
-            if (tribbleBrownRect.Bottom > window.Height)
-            {
-                tribbleBrownSpeed.Y *= -2;
-                tribbleCoo.Play();
-            }
-
-            if (tribbleBrownRect.Top < 0)
-            {
-                tribbleBrownSpeed.Y /= -2;
-                tribbleCoo.Play();
-            }
-
-            //
-
-            tribbleCreamRect.X += (int)tribbleCreamSpeed.X;
-
-            if (tribbleCreamRect.Right > window.Width || tribbleCreamRect.Left < 0)
-            {
-                tribbleCreamSpeed.X *= -1;
-                tribbleCoo.Play();
-            }
-
-            tribbleCreamRect.Y += (int)tribbleCreamSpeed.Y;
-
-            if (tribbleCreamRect.Bottom > window.Height || tribbleCreamRect.Top < 0)
-            {
-                tribbleCreamSpeed.Y *= -1;
-                tribbleCoo.Play();
-            }
-
-            //
-
-            tribbleOrangeRect.X += (int)tribbleOrangeSpeed.X;
-
-            if (tribbleOrangeRect.Right > window.Width || tribbleOrangeRect.Left < 0)
-            {
-                randNum = generator.Next(12);
-                backgroundColor = GetRandomColor();
-                tribbleOrangeSpeed.X *= -1;
-                tribbleCoo.Play();
-            }
-
-            tribbleOrangeRect.Y += (int)tribbleOrangeSpeed.Y;
-
-            if (tribbleOrangeRect.Bottom > window.Height || tribbleOrangeRect.Top < 0)
-            {
-                randNum = generator.Next(12);
-                backgroundColor = GetRandomColor();
-                tribbleOrangeSpeed.Y *= -1;
-                tribbleCoo.Play();
-            }
-
-            base.Update(gameTime);
+           // else if (currentScreen == Screen.end)
+                base.Update(gameTime);
         }
 
         protected override void Draw(GameTime gameTime)
@@ -205,10 +246,17 @@ namespace Topic_3___Animation
             // TODO: Add your drawing code here
             _spriteBatch.Begin();
 
-            _spriteBatch.Draw(tribbleGreyTexture, tribbleGreyRect, tribbleColor);
-            _spriteBatch.Draw(tribbleBrownTexture, tribbleBrownRect, Color.White);
-            _spriteBatch.Draw(tribbleCreamTexture, tribbleCreamRect, Color.White);
-            _spriteBatch.Draw(tribbleOrangeTexture, tribbleOrangeRect, Color.White);
+            if (currentScreen == Screen.Intro)
+            {
+                _spriteBatch.Draw(introBackground, window, Color.White);
+            }
+            else if (currentScreen == Screen.TribbleYard)
+            {
+                _spriteBatch.Draw(tribbleGreyTexture, tribbleGreyRect, tribbleColor);
+                _spriteBatch.Draw(tribbleBrownTexture, tribbleBrownRect, Color.White);
+                _spriteBatch.Draw(tribbleCreamTexture, tribbleCreamRect, Color.White);
+                _spriteBatch.Draw(tribbleOrangeTexture, tribbleOrangeRect, Color.White);
+            }
 
             _spriteBatch.End();
             base.Draw(gameTime);
@@ -276,5 +324,13 @@ namespace Topic_3___Animation
 
 
         }
-    }
-}
+        //public SoundEffect GetSoundEffect()
+        //{
+        //    randNum = generator.Next(14);
+        //    {
+
+            }
+
+        }
+    //}
+//}
